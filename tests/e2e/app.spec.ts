@@ -60,6 +60,20 @@ test('every screen works, with data from the spreadsheet', async ({ page }, info
     await expect(w.getByLabel('Current page')).toHaveValue('150');
   });
 
+  await test.step('to-do widget: add and tick off', async () => {
+    const w = page.getByRole('region', { name: 'To-do widget' });
+    const count = page.getByRole('link', { name: /^To-do \d+ open/ });
+    const open = Number((await count.innerText()).match(/(\d+) open/)![1]);
+    await w.getByRole('textbox', { name: 'New task' }).fill('Call the bank');
+    await w.getByRole('button', { name: 'Add' }).click();
+    await expect(w.getByRole('textbox', { name: 'New task' })).toHaveValue('');
+    await expect(count).toContainText(`${open + 1} open`);
+    // The widget shows the five most pressing tasks, so tick the top one rather than the new one.
+    await w.getByRole('checkbox').first().click();
+    await expect(count).toContainText(`${open} open`);
+    await shot(page, p, '01-home-todo');
+  });
+
   await test.step('quick spend from Home', async () => {
     await page.getByRole('button', { name: /quick spend/i }).first().click();
     const dialog = page.getByRole('dialog', { name: 'Quick spend' });
@@ -141,6 +155,8 @@ test('every screen works, with data from the spreadsheet', async ({ page }, info
     await page.getByRole('checkbox', { name: 'Mark Buy printer ink done' }).click();
     await expect(page.getByRole('checkbox', { name: 'Mark Buy printer ink done' })).toHaveAttribute('aria-checked', 'true');
     await shot(page, p, '08-todo');
+    await page.goto('/todo?add=1');
+    await expect(page.getByRole('region', { name: 'Add task' }).getByLabel('Task')).toBeVisible();
   });
 
   await test.step('books', async () => {

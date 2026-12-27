@@ -1,14 +1,15 @@
 import type { User } from 'firebase/auth';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { setPage } from '../lib/actions';
-import { useBooks, useHabits, useItems, useLogs, useNotifs, usePayments, useSettings, useTodos, useTxns, useWallets } from '../lib/db';
+import { saveTodo, saveTodoGroup, setPage, toggleTodo } from '../lib/actions';
+import { useBooks, useHabits, useItems, useLogs, useNotifs, usePayments, useSettings, useTodoGroups, useTodos, useTxns, useWallets } from '../lib/db';
 import { dueToday } from '../lib/habits';
 import { cycleDay, isPaid, spentByItem } from '../lib/money';
-import { byId, cycleMonth, cycleRange, daysInMonth, diffDays, fmtDayLong, fmtRM, monthKey, ordinal, pad, sum } from '../lib/util';
+import { byId, cycleMonth, cycleRange, daysInMonth, diffDays, fmtDayLong, fmtRM, monthKey, newId, ordinal, pad, sum } from '../lib/util';
 import { useQuickSpend } from '../quick';
-import { Bar, Icon, run, useToday } from '../ui';
+import { Bar, Check, Icon, run, useToday } from '../ui';
 import { HabitRow, StreakCard } from './habitParts';
+import { byUrgency, dueLabel } from './todoParts';
 
 function BookWidget() {
   const books = useBooks();
@@ -64,6 +65,78 @@ function BookWidget() {
           Update
         </button>
       </form>
+    </section>
+  );
+}
+
+const TODO_ROWS = 5;
+
+/** Add a task and tick off the most pressing ones without leaving Home. Dates, groups and notes stay on the To-Do page. */
+function TodoWidget() {
+  const todos = useTodos();
+  const groups = useTodoGroups();
+  const today = useToday();
+  const [title, setTitle] = useState('');
+  if (!todos || !groups) return null;
+  const open = todos.filter((t) => t.status === 'open').sort(byUrgency);
+  const more = open.length - TODO_ROWS;
+
+  // The field clears straight away: offline, a save only settles once the connection is back.
+  const add = async (text: string) => {
+    const first = groups.slice().sort((a, b) => a.sort_order - b.sort_order)[0];
+    const groupId = first?.id ?? newId();
+    const saves: Promise<unknown>[] = first ? [] : [saveTodoGroup('General', undefined, groupId)];
+    saves.push(saveTodo({ title: text, note: null, due_date: null, is_urgent: false, group_id: groupId }));
+    await Promise.all(saves);
+  };
+
+  return (
+    <section className="card" aria-label="To-do widget">
+      <div className="row between base">
+        <span className="eyebrow">To-do</span>
+        <Link to="/todo" className="small">
+          All tasks
+        </Link>
+      </div>
+      <form
+        className="row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const text = title.trim();
+          if (!text) return;
+          run(add(text), 'Task added');
+          setTitle('');
+        }}
+      >
+        <input className="input grow" aria-label="New task" placeholder="Add a task…" enterKeyHint="done" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <button type="submit" className="btn primary" disabled={!title.trim()}>
+          Add
+        </button>
+      </form>
+      {open.length ? (
+        <div>
+          {open.slice(0, TODO_ROWS).map((t) => {
+            const overdue = !!t.due_date && t.due_date < today;
+            return (
+              <div key={t.id} className="line">
+                <Check checked={false} label={`Mark ${t.title} done`} onChange={() => run(toggleTodo(t), 'Task done')} />
+                <span className="grow col tight">
+                  <span style={{ overflowWrap: 'anywhere' }}>{t.title}</span>
+                  {t.due_date && <span className={`tiny ${overdue ? 'red' : 'dim'}`}>{dueLabel(t, today)}</span>}
+                </span>
+                {t.is_urgent && <span className="badge red">Urgent</span>}
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <p className="dim small">Nothing to do. Enjoy the free time.</p>
+      )}
+      {more > 0 && (
+        <Link to="/todo" className="small">
+          {more} more
+        </Link>
+      )}
     </section>
   );
 }
@@ -127,28 +200,33 @@ export default function Home({ user }: { user: User }) {
       </header>
 
       <div className="cards">
-        <BookWidget />
-        {habits && streaks.map((h) => <StreakCard key={h.id} habit={h} logs={logs} today={today} />)}
-        {wallets && cash && (
-          <div className="cards small" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-            <Link to="/money/spent" className="card" style={{ gap: 6, padding: 14 }}>
-              <span className="tiny dim">Cash in hand</span>
-              <span className="mono" style={{ fontSize: 18 }}>
-                {fmtRM(cash.balance)}
-              </span>
-              <span className="tiny blue">{budget ? `${Math.max(0, Math.round(((budget - spent) / budget) * 100))}% of budget left` : 'No budget set'}</span>
-            </Link>
-            <Link to="/todo" className="card" style={{ gap: 6, padding: 14 }}>
-              <span className="tiny dim">To-do</span>
-              <span className="mono" style={{ fontSize: 18 }}>
-                {open.length} open
-              </span>
-              <span className={`tiny ${urgent || overdue ? 'red' : 'dim'}`}>
-                {urgent} urgent · {overdue} overdue
-              </span>
-            </Link>
-          </div>
-        )}
+        <div className="col loose">
+          <BookWidget />
+          <TodoWidget />
+        </div>
+        <div className="col loose">
+          {habits && streaks.map((h) => <StreakCard key={h.id} habit={h} logs={logs} today={today} />)}
+          {wallets && cash && (
+            <div className="cards small" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
+              <Link to="/money/spent" className="card" style={{ gap: 6, padding: 14 }}>
+                <span className="tiny dim">Cash in hand</span>
+                <span className="mono" style={{ fontSize: 18 }}>
+                  {fmtRM(cash.balance)}
+                </span>
+                <span className="tiny blue">{budget ? `${Math.max(0, Math.round(((budget - spent) / budget) * 100))}% of budget left` : 'No budget set'}</span>
+              </Link>
+              <Link to="/todo" className="card" style={{ gap: 6, padding: 14 }}>
+                <span className="tiny dim">To-do</span>
+                <span className="mono" style={{ fontSize: 18 }}>
+                  {open.length} open
+                </span>
+                <span className={`tiny ${urgent || overdue ? 'red' : 'dim'}`}>
+                  {urgent} urgent · {overdue} overdue
+                </span>
+              </Link>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="cards">

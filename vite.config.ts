@@ -24,6 +24,7 @@ export default defineConfig({
         ],
         shortcuts: [
           { name: 'Quick spend', url: '/money?quick=1' },
+          { name: 'Add task', url: '/todo?add=1' },
           { name: 'Habits', url: '/habits' },
         ],
       },

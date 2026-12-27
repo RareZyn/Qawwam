@@ -48,9 +48,8 @@ export const toggleTodo = (t: TodoItem) =>
 
 export const deleteTodo = (id: string) => deleteDoc(udoc('todo_items', id));
 
-export function saveTodoGroup(name: string, existing?: TodoGroup) {
+export function saveTodoGroup(name: string, existing?: TodoGroup, id: string = newId()) {
   if (existing) return updateDoc(udoc('todo_groups', existing.id), { name }).then(() => existing.id);
-  const id = newId();
   return setDoc(udoc('todo_groups', id), { name, sort_order: Date.now(), created_at: serverTimestamp() }).then(() => id);
 }
 

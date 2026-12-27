@@ -1,21 +1,13 @@
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { type TodoInput, deleteTodo, deleteTodoGroup, saveTodo, saveTodoGroup, toggleTodo } from '../lib/actions';
 import { useTodoGroups, useTodos } from '../lib/db';
 import type { TodoGroup, TodoItem } from '../lib/types';
-import { byId, diffDays, fmtDay } from '../lib/util';
+import { byId } from '../lib/util';
 import { Check, ConfirmButton, Field, Panel, Seg, Sheet, Toggle, run, toast, useToday } from '../ui';
+import { byUrgency, dueLabel } from './todoParts';
 
 type Tab = 'today' | 'overdue' | 'urgent' | 'all';
-
-function dueLabel(t: TodoItem, today: string) {
-  if (t.status === 'done') return 'Done';
-  if (!t.due_date) return 'No date';
-  const d = diffDays(today, t.due_date);
-  if (d < 0) return `Overdue · ${fmtDay(t.due_date)}`;
-  if (d === 0) return 'Today';
-  if (d === 1) return 'Tomorrow';
-  return fmtDay(t.due_date);
-}
 
 function TodoForm({ formId, todo, groups, defaultGroup, onDone }: { formId: string; todo?: TodoItem; groups: TodoGroup[]; defaultGroup: string; onDone: () => void }) {
   const [title, setTitle] = useState(todo?.title ?? '');
@@ -108,8 +100,16 @@ export default function Todo() {
   const [group, setGroup] = useState('');
   const [editing, setEditing] = useState<TodoItem | null>(null);
   const [adding, setAdding] = useState(false);
+  const [params, setParams] = useSearchParams();
   const [addKey, setAddKey] = useState(0);
   const [groupSheet, setGroupSheet] = useState<{ group?: TodoGroup } | null>(null);
+
+  // Opened from the "Add task" shortcut on the app icon.
+  useEffect(() => {
+    if (!params.has('add')) return;
+    setAdding(true);
+    setParams({}, { replace: true });
+  }, [params, setParams]);
 
   const all = todos ?? [];
   const open = all.filter((t) => t.status === 'open');
@@ -122,13 +122,7 @@ export default function Todo() {
   const list = all
     .filter(filters[tab])
     .filter((t) => !group || t.group_id === group)
-    .sort(
-      (a, b) =>
-        (a.status === 'done' ? 1 : 0) - (b.status === 'done' ? 1 : 0) ||
-        Number(b.is_urgent) - Number(a.is_urgent) ||
-        (a.due_date ?? '9999').localeCompare(b.due_date ?? '9999') ||
-        a.created_ms - b.created_ms,
-    );
+    .sort((a, b) => (a.status === 'done' ? 1 : 0) - (b.status === 'done' ? 1 : 0) || byUrgency(a, b));
 
   return (
     <div className="page">
