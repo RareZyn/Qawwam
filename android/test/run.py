@@ -122,3 +122,10 @@ http('PATCH', f'{base}/todo_items/web?updateMask.fieldPaths=title&updateMask.fie
 tap('Refresh')
 find('Added on the web')
 print('ok: refresh picks up changes from the web app')
+
+# The signed file people download: it installs and starts.
+adb('uninstall', PKG)
+adb('install', '../public/qawwam-widget.apk')
+adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity')
+find('Open Qawwam')
+print('ok: the released APK installs and opens')
