@@ -70,7 +70,7 @@ items = lambda: {d['name'].split('/')[-1]: d['fields'] for d in http('GET', f'{b
 
 adb('install', '-r', 'app/build/outputs/apk/debug/app-debug.apk')
 adb('shell', 'appwidget', 'grantbind', '--package', PKG, '--user', '0')
-host = lambda: adb('shell', 'am', 'start', '-n', f'{PKG}/.HostActivity')
+host = lambda: adb('shell', 'am', 'start', '--activity-clear-task', '-n', f'{PKG}/.HostActivity')
 host()
 find('Tap to connect Qawwam')
 shot('1-not-connected')
@@ -96,7 +96,7 @@ assert a['note'] == s('keep me') and 'integerValue' in a['completed_ms'] and 'ti
 find('To-do · 2')
 
 tap('Add task')
-find('What needs doing\\?|')
+find('What needs doing\\?')
 time.sleep(1)
 adb('shell', 'input', 'text', 'Call%sthe%sbank')
 shot('5-add')
