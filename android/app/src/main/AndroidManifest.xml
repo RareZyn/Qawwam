@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:theme="@style/App">
+
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- "Connect" in the Qawwam web app opens this. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="qawwamwidget" android:host="connect" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".AddActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/App.Dialog"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
+
+        <receiver android:name=".TodoWidget" android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/todo_widget" />
+        </receiver>
+        <!-- Ticks and refreshes come from the widget itself, so no other app may send them. -->
+        <receiver android:name=".ActionReceiver" android:exported="false" />
+        <service android:name=".RowsService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
+    </application>
+</manifest>

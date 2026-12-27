@@ -33,6 +33,7 @@ export default defineConfig({
         // Only the Latin font files are needed; skip the other scripts so install stays small.
         globIgnores: ['**/*-cyrillic*', '**/*-greek*', '**/*-vietnamese*', '**/*-latin-ext*'],
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/\.apk$/],
         cleanupOutdatedCaches: true,
       },
     }),

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/card" android:orientation="vertical" android:paddingStart="16dp" android:paddingTop="6dp" android:paddingEnd="6dp" android:paddingBottom="8dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView android:id="@+id/title" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:text="To-do" android:textColor="@color/text" android:textSize="17sp" android:textStyle="bold" />
+        <ImageView android:id="@+id/refresh" android:layout_width="48dp" android:layout_height="48dp" android:contentDescription="Refresh" android:scaleType="center" android:src="@drawable/refresh" />
+        <ImageView android:id="@+id/add" android:layout_width="48dp" android:layout_height="48dp" android:contentDescription="Add task" android:scaleType="center" android:src="@drawable/plus" />
+    </LinearLayout>
+<LinearLayout  android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:minHeight="48dp" android:orientation="horizontal" android:paddingEnd="10dp">
+    <ImageView  android:layout_width="40dp" android:layout_height="48dp" android:paddingEnd="18dp" android:scaleType="fitCenter" android:src="@drawable/box" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:text="Renew road tax" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2" android:textColor="@color/text" android:textSize="15sp" />
+        <TextView android:text="Today" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/dim" android:textSize="12sp" />
+    </LinearLayout>
+    <TextView  android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:background="@drawable/badge" android:paddingHorizontal="8dp" android:paddingVertical="3dp" android:text="Urgent" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" />
+</LinearLayout>
+<LinearLayout  android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:minHeight="48dp" android:orientation="horizontal" android:paddingEnd="10dp">
+    <ImageView  android:layout_width="40dp" android:layout_height="48dp" android:paddingEnd="18dp" android:scaleType="fitCenter" android:src="@drawable/box" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:text="Book motor service" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2" android:textColor="@color/text" android:textSize="15sp" />
+        <TextView android:text="Tomorrow" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/dim" android:textSize="12sp" />
+    </LinearLayout>
+    <TextView android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:background="@drawable/badge" android:paddingHorizontal="8dp" android:paddingVertical="3dp" android:text="Urgent" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" />
+</LinearLayout>
+</LinearLayout>

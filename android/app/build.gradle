@@ -1,0 +1,34 @@
+plugins { id 'com.android.application' }
+
+def key = 'AIzaSyD_0fAKNef2c-k4xquCIVYDDf0UVtcvwHs' // The public web key, the same one as in src/lib/firebase.ts.
+
+android {
+    namespace 'app.qawwam.widget'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.qawwam.widget'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildTypes {
+        release {
+            // Signed outside the repository, see README.md.
+            buildConfigField 'String', 'TOKEN_URL', "\"https://securetoken.googleapis.com/v1/token?key=${key}\""
+            buildConfigField 'String', 'FIRESTORE', '"https://firestore.googleapis.com/v1/"'
+            buildConfigField 'String', 'PROJECT', '"qawwam"'
+        }
+        debug {
+            // Talks to the local Firebase emulators only, as seen from an Android emulator.
+            buildConfigField 'String', 'TOKEN_URL', '"http://10.0.2.2:9199/securetoken.googleapis.com/v1/token?key=demo-key"'
+            buildConfigField 'String', 'FIRESTORE', '"http://10.0.2.2:8181/v1/"'
+            buildConfigField 'String', 'PROJECT', '"demo-qawwam"'
+        }
+    }
+}

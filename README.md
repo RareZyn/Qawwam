@@ -144,4 +144,5 @@ On the first sign-in the app loads its starting data by itself: your money data 
 | `src/pages/` | One file per screen; each screen is loaded on demand |
 | `src/Shell.tsx` | Navigation (bottom tabs on phones, sidebar on desktop), reminders, vault auto-lock |
 | `firestore.rules` | Owner-only access, whole-sen money, habit point signs |
+| `android/` | Companion Android app with the to-do home screen widget (see [android/README.md](android/README.md)) |
 | `tests/` | `unit/`, `emulator/` and `e2e/` test suites |

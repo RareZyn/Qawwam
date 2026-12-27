@@ -1,6 +1,6 @@
 import { type User, signOut } from 'firebase/auth';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { exportAll, rebuildSummaries, removeSampleData, saveReminder, updateSettings } from '../lib/actions';
 import { useReminders, useSettings, useWallets } from '../lib/db';
 import { auth } from '../lib/firebase';
@@ -25,6 +25,15 @@ const MODULES: [string, string][] = [
   ['book', 'Books'],
 ];
 
+/**
+ * Opens the Android widget app (see android/) and hands over this sign-in, so there is no second login.
+ * Naming the package means no other app on the device can receive it.
+ */
+function connectWidget(user: User) {
+  const back = encodeURIComponent(`${location.origin}/settings?widget=missing`);
+  location.href = `intent://connect#Intent;scheme=qawwamwidget;package=app.qawwam.widget;S.rt=${encodeURIComponent(user.refreshToken)};S.browser_fallback_url=${back};end`;
+}
+
 function download(name: string, data: unknown) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
   const a = document.createElement('a');
@@ -40,6 +49,7 @@ export default function Settings({ user }: { user: User }) {
   const reminders = useReminders();
   const [income, setIncome] = useState<string | null>(null);
   const [day, setDay] = useState<string | null>(null);
+  const [params] = useSearchParams();
   const [install, setInstall] = useState(() => window.__qwInstall ?? null);
   const enabled = settings?.notifications_enabled ?? {};
   const provider = user.providerData[0]?.providerId === 'google.com' ? 'Google' : 'email and password';
@@ -203,6 +213,28 @@ export default function Settings({ user }: { user: User }) {
                 ))}
             </select>
           </label>
+        </section>
+
+        <section className="card" aria-label="Home screen widget">
+          <h2>Home screen widget</h2>
+          <span className="small muted">Your to-do list on the home screen of an Android phone or tablet. It is a small separate app.</span>
+          {params.get('widget') === 'missing' && (
+            <p role="alert" className="alert">
+              The widget app is not installed on this device yet. Download and install it first.
+            </p>
+          )}
+          <div className="line row between small">
+            <span>1. Download, then open the file to install</span>
+            <a className="btn sm soft" href="/qawwam-widget.apk" download>
+              Download
+            </a>
+          </div>
+          <div className="line row between small">
+            <span>2. Connect it to this account</span>
+            <button type="button" className="btn sm" onClick={() => connectWidget(user)}>
+              Connect
+            </button>
+          </div>
         </section>
 
         <section className="card">
