@@ -74,8 +74,9 @@ host = lambda: adb('shell', 'am', 'start', '-n', f'{PKG}/.HostActivity')
 host()
 find('Tap to connect Qawwam')
 shot('1-not-connected')
-adb('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-c', 'android.intent.category.BROWSABLE',
-    '-d', 'qawwamwidget://connect', '--es', 'rt', user['refreshToken'], PKG)
+# The same address the web app opens (connectWidget in src/pages/Settings.tsx).
+adb('shell', 'am', 'start', '-c', 'android.intent.category.BROWSABLE',
+    f"'intent://connect#Intent;scheme=qawwamwidget;package={PKG};S.rt={user['refreshToken']};S.browser_fallback_url=x;end'")
 find('.*razin@example.com.*')
 shot('2-confirm')
 tap('(?i)connect')

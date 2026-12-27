@@ -4,7 +4,7 @@ on:
     paths: ['android/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,18 +25,28 @@ jobs:
       - name: Test on an emulator
         env:
           SDK: /usr/local/lib/android/sdk
+          ANDROID_AVD_HOME: /home/runner/.android/avd
         run: |
           export PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
+          mkdir -p "$ANDROID_AVD_HOME"
+          trap 'tail -30 /tmp/emu.log /tmp/fb.log' ERR
           IMG='system-images;android-34;google_apis;x86_64'
           yes | sdkmanager --install emulator "$IMG" > /dev/null
           echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6 > /dev/null
           (emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/emu.log 2>&1 &)
           (npx -y firebase-tools@15 emulators:start --project demo-qawwam --only auth,firestore > /tmp/fb.log 2>&1 &)
-          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'
+          timeout 240 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'
           timeout 120 bash -c 'until curl -s localhost:8181 > /dev/null && curl -s localhost:9199 > /dev/null; do sleep 1; done'
           cd android && python3 test/run.py
       - if: always()
-        run: adb logcat -d -s QawwamWidget AndroidRuntime | tail -60 || true
+        run: /usr/local/lib/android/sdk/platform-tools/adb logcat -d -s QawwamWidget AndroidRuntime | tail -60 || true
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: shots, path: android/shots }
+      - name: Hand the results back (working branch only)
+        if: always() && github.ref_name == 'claude/project-thread-vu1wgr'
+        run: |
+          mkdir -p ci-out && cp -r android/shots ci-out/ || true
+          cp android/app/build/outputs/apk/release/*.apk ci-out/ || true
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -f ci-out && git commit -qm "CI output [skip ci]" && git push origin HEAD:${{ github.ref_name }}
