@@ -7,9 +7,9 @@ DOCS = 'http://127.0.0.1:8181/v1/projects/demo-qawwam/databases/(default)/docume
 os.makedirs(OUT, exist_ok=True)
 
 
-def http(method, url, body=None):
+def http(method, url, body=None, admin=True):
     r = urllib.request.Request(url, method=method, data=None if body is None else json.dumps(body).encode(),
-                               headers={'Content-Type': 'application/json', 'Authorization': 'Bearer owner'})
+                               headers={'Content-Type': 'application/json', **({'Authorization': 'Bearer owner'} if admin else {})})
     return json.load(urllib.request.urlopen(r))
 
 
@@ -56,7 +56,7 @@ def until(check, what):
 day = lambda n: str(datetime.date.today() + datetime.timedelta(n))
 s = lambda v: {'stringValue': v}
 user = http('POST', 'http://127.0.0.1:9199/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key',
-            {'email': 'razin@example.com', 'password': 'test-password-1', 'returnSecureToken': True})
+            {'email': 'razin@example.com', 'password': 'test-password-1', 'returnSecureToken': True}, admin=False)
 base = f"{DOCS}/users/{user['localId']}"
 http('PATCH', f'{base}/todo_groups/second', {'fields': {'name': s('Later'), 'sort_order': {'integerValue': '5'}}})
 http('PATCH', f'{base}/todo_groups/first', {'fields': {'name': s('Personal'), 'sort_order': {'doubleValue': 0.5}}})
